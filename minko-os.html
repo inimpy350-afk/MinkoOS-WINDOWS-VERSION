@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MINKO OS</title>
+<meta name="claude:search" content="MINKO OS is a small browser-based operating system simulation. You set up a user, then use a desktop with draggable windows, a taskbar, start menu, file manager, notes, terminal, calculator, settings and a simulated system monitor. It looks like a glassy Windows 11 and macOS hybrid desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f4f8;--panel:rgba(255,255,255,.72);--solid:#fff;--text:#1b1f27;--muted:#69707d;--line:rgba(0,0,0,.1);--accent:#4f8cff;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--panel:rgba(30,34,44,.72);--solid:#1e222c;--text:#eef1f6;--muted:#98a0ae;--line:rgba(255,255,255,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--panel:rgba(30,34,44,.72);--solid:#1e222c;--text:#eef1f6;--muted:#98a0ae;--line:rgba(255,255,255,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+#os{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#wall{position:absolute;inset:0;background:var(--w,linear-gradient(135deg,#4f8cff,#9b5cff 55%,#ff7eb3));transition:background .4s}
+#desk{position:absolute;inset:0 0 56px 0;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,84px);grid-auto-rows:92px;gap:6px;align-content:start}
+.ic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;color:#fff;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.5);cursor:pointer;text-align:center;user-select:none}
+.ic:hover{background:rgba(255,255,255,.18)}.ic{transition:background .2s}.ic b{font-size:28px;font-weight:400;width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .28s var(--ease)}.ic:hover b{transform:translateY(-3px) scale(1.07)}.ic:active b{transform:scale(.94)}
+.glass{background:var(--panel);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;height:46px;border-radius:16px;display:flex;align-items:center;gap:4px;padding:0 8px;max-width:calc(100% - 16px);z-index:9000}
+.tb{height:36px;min-width:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tb:hover{background:var(--line)}.tb.on{background:var(--line);box-shadow:inset 0 -3px 0 var(--accent)}
+.tb small{font-size:12px;color:var(--muted)}.tb{transition:transform .22s var(--ease),background .2s}.tb:hover{transform:translateY(-3px)}.tb:active{transform:scale(.9)}.li{transition:background .15s,transform .2s var(--ease)}.li:active{transform:scale(.97)}
+#tray{display:flex;gap:4px;align-items:center;font-size:12px;padding-left:8px;border-left:1px solid var(--line);margin-left:4px;cursor:pointer;line-height:1.2;text-align:right}
+.win{position:absolute;min-width:260px;min-height:160px;border-radius:14px;background:var(--solid);border:1px solid var(--line);box-shadow:0 14px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:pop .32s var(--ease);transition:opacity .2s,transform .22s var(--ease)}.win.closing{opacity:0;transform:scale(.9)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.win.max{inset:0 0 62px 0!important;width:auto!important;height:auto!important;border-radius:0}
+.win.min{display:none}
+.th{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;background:var(--panel);cursor:grab;user-select:none;touch-action:none;font-size:13px;font-weight:600}
+.th span{flex:1}.th button{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text);cursor:pointer;font-size:14px}
+.th button:hover{background:var(--line)}.th .x:hover{background:#e5484d;color:#fff}
+.wb{flex:1;overflow:auto;padding:12px;font-size:14px}
+.rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none}
+input,textarea,select,button.b{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;height:100%;resize:none}button.b{cursor:pointer;background:var(--accent);color:#fff;border:0;transition:transform .15s var(--ease),filter .2s}button.b:hover{filter:brightness(1.1)}button.b:active{transform:scale(.95)}button.b.g{background:var(--line);color:var(--text)}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;cursor:pointer}.li:hover{background:var(--line)}.li span{flex:1}
+.pop{position:absolute;bottom:64px;border-radius:18px;padding:14px;z-index:9500;opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transition:opacity .22s var(--ease),transform .3s var(--ease),visibility .22s}.pop.show{opacity:1;visibility:visible;transform:none}
+#start{left:0;right:0;margin:0 auto;width:min(420px,calc(100% - 16px))}
+#cc{right:8px;width:min(340px,calc(100% - 16px))}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.grid .li{flex-direction:column;font-size:12px}.grid .li b{font-size:26px;font-weight:400}
+.tog{padding:12px;border-radius:12px;background:var(--line);cursor:pointer;font-size:13px;text-align:center}.tog.on{background:var(--accent);color:#fff}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.note{padding:8px 10px;border-radius:10px;background:var(--line);margin:6px 0;font-size:13px}
+#toast{position:absolute;top:12px;right:12px;z-index:9800;display:flex;flex-direction:column;gap:8px}
+.t{padding:10px 14px;border-radius:12px;animation:slide .4s var(--ease);font-size:13px;max-width:280px}@keyframes slide{from{opacity:0;transform:translateX(40px)}}.card{animation:pop .6s var(--ease)}#ctx{position:absolute;z-index:9700;width:190px;border-radius:12px;padding:6px;animation:pop .2s var(--ease)}#wd{position:absolute;bottom:72px;right:16px;padding:14px 20px;border-radius:20px;display:flex;flex-direction:column;align-items:flex-end;animation:slide .7s var(--ease)}#wd b{font-size:34px;font-weight:300}#wd span{font-size:12px;color:var(--muted)}@media (max-width:700px){#wd{display:none}}
+#setup{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#4f8cff,#9b5cff 55%,#ff7eb3)}
+.card{width:min(420px,100%);border-radius:22px;padding:26px;color:var(--text)}
+.card h1{margin:0 0 4px;font-size:26px}.card p{color:var(--muted);margin:0 0 14px}.card .row>*{flex:1}
+.dots{display:flex;gap:6px;margin-top:16px}.dots i{height:5px;flex:1;border-radius:3px;background:var(--line)}.dots i.on{background:var(--accent)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc button{padding:12px;font-size:16px;border:0;border-radius:10px;background:var(--line);color:var(--text);cursor:pointer}.calc .dsp{grid-column:1/5;text-align:right;font-size:26px;padding:10px;background:var(--bg);border-radius:10px;min-height:52px;overflow:hidden}
+.term{background:#0d1117;color:#7ee787;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:100%;padding:10px;overflow:auto;white-space:pre-wrap;border-radius:8px}
+.term input{background:transparent;border:0;color:#fff;width:70%;outline:0;padding:0;font-family:inherit}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted)}
+@media (max-width:600px){.tb small{display:none}.win{max-width:100vw}}
+</style>
+</head>
+<body>
+<div id="os"></div>
+<script>
+"use strict";
+/* ---------- MinkoCore: state + persistence ---------- */
+const KEY="minko-os-v1";
+const DEF={setup:false,user:"",device:"MINKO-PC",pass:"",theme:"auto",accent:"#4f8cff",wall:0,
+ files:[{id:1,name:"welcome.txt",c:"Welcome to MINKO OS!\nEverything you create here is saved in your browser."}],
+ notes:"",notifs:[],apps:[],dnd:false,wifi:true,bt:true,bright:100,vol:60,log:[]};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=Object.assign({},DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const WALLS=["linear-gradient(135deg,#4f8cff,#9b5cff 55%,#ff7eb3)","linear-gradient(135deg,#0f2027,#2c5364)","linear-gradient(135deg,#ff9966,#ff5e62)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#232526,#414345)","linear-gradient(135deg,#f093fb,#f5576c)","linear-gradient(135deg,#4facfe,#00f2fe)"];
+const ACC=["#4f8cff","#9b5cff","#ff5e62","#16a34a","#f59e0b","#ec4899","#06b6d4"];
+const $=(s,r=document)=>r.querySelector(s);
+const el=(h)=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function theme(){const r=document.documentElement;r.setAttribute("data-theme",S.theme);r.style.setProperty("--accent",S.accent);
+ const w=$("#wall");if(w)w.style.setProperty("--w",WALLS[S.wall]);document.body.style.filter="brightness("+(0.5+S.bright/200)+")"}
+function log(m){S.log.unshift(new Date().toLocaleTimeString()+" "+m);S.log=S.log.slice(0,50);save()}
+
+/* ---------- Notifications ---------- */
+function notify(t){S.notifs.unshift({t,at:new Date().toLocaleTimeString()});S.notifs=S.notifs.slice(0,30);save();log("Notification: "+t);
+ if(!S.dnd){const n=el(`<div class="t glass">🔔 ${esc(t)}</div>`);$("#toast").append(n);setTimeout(()=>n.remove(),3500)}
+ renderTray();renderCC()}
+
+/* ---------- Apps ---------- */
+const APPS={
+ files:{t:"Files",i:"📁",r:filesApp},notes:{t:"Notes",i:"📝",r:notesApp},calc:{t:"Calculator",i:"🧮",r:calcApp},
+ term:{t:"Terminal",i:"⌨️",r:termApp},mon:{t:"Monitor",i:"📊",r:monApp},clock:{t:"Clock",i:"⏰",r:clockApp},
+ set:{t:"Settings",i:"⚙️",r:setApp},store:{t:"App Store",i:"🛍️",r:storeApp},help:{t:"Help",i:"❓",r:helpApp},tasks:{t:"Tasks",i:"✅",r:tasksApp},paint:{t:"Paint",i:"🎨",r:paintApp},cal:{t:"Calendar",i:"📅",r:calApp},conv:{t:"Converter",i:"🔁",r:convApp},wx:{t:"Weather",i:"⛅",r:wxApp},dash:{t:"Dashboard",i:"🧭",r:dashApp}};
+const STORE={clock:"World clock, stopwatch and timer",calc:"Basic calculator",mon:"Simulated system monitor"};
+function installed(id){return !STORE[id]||S.apps.includes(id)}
+
+function filesApp(b){
+ let sel=null;
+ function draw(){
+  b.innerHTML=`<div class="row"><input id="nn" placeholder="new-file.txt" style="flex:1"><button class="b" id="mk">Create</button></div>
+  <div class="row"><input id="q" placeholder="Search files…" style="flex:1"></div><div id="ls"></div>`;
+  const q=$("#q",b);q.oninput=list;$("#mk",b).onclick=()=>{const n=$("#nn",b).value.trim();if(!n)return;
+   if(S.files.some(f=>f.name===n)){$("#nn",b).style.borderColor="#e5484d";return}
+   S.files.push({id:Date.now(),name:n,c:""});save();notify("Created "+n);list();$("#nn",b).value=""};
+  list()}
+ function list(){const q=($("#q",b)?.value||"").toLowerCase();const ls=$("#ls",b);if(!ls)return;
+  const f=S.files.filter(x=>x.name.toLowerCase().includes(q));
+  ls.innerHTML=f.length?"":'<p style="color:var(--muted)">No files.</p>';
+  f.forEach(x=>{const r=el(`<div class="li"><b>📄</b><span>${esc(x.name)}</span><button class="b g">Delete</button></div>`);
+   r.onclick=()=>edit(x);$("button",r).onclick=e=>{e.stopPropagation();S.files=S.files.filter(y=>y!==x);save();notify("Deleted "+x.name);list()};ls.append(r)})}
+ function edit(x){b.innerHTML=`<div class="row"><button class="b g" id="bk">← Back</button><b>${esc(x.name)}</b></div><div style="height:calc(100% - 50px);min-height:140px"><textarea id="ta"></textarea></div>`;
+  const ta=$("#ta",b);ta.value=x.c;ta.oninput=()=>{x.c=ta.value;save()};$("#bk",b).onclick=draw}
+ draw()}
+
+function notesApp(b){b.innerHTML='<textarea placeholder="Write something… (auto-saved)"></textarea>';const t=$("textarea",b);t.value=S.notes;t.oninput=()=>{S.notes=t.value;save()}}
+
+function calcApp(b){let v="";b.innerHTML='<div class="calc"><div class="dsp">0</div></div>';const g=$(".calc",b),d=$(".dsp",b);
+ "C ⌫ % ÷ 7 8 9 × 4 5 6 − 1 2 3 + 0 . ( ) =".split(" ").forEach(k=>{const x=el(`<button>${k}</button>`);x.onclick=()=>{
+  if(k==="C")v="";else if(k==="⌫")v=v.slice(0,-1);else if(k==="="){try{if(!/^[\d+\-*/%.() ]+$/.test(v))throw 0;v=String(Function('"use strict";return ('+v+')')());}catch(e){v="Error"}}
+  else{if(v==="Error")v="";v+=({"÷":"/","×":"*","−":"-"})[k]||k}d.textContent=v||"0"};g.append(x)})}
+
+function termApp(b){b.innerHTML='<div class="term"><div id="o">MINKO shell. Type "help".\n</div><div>$ <input id="i" autocomplete="off"></div></div>';
+ const o=$("#o",b),i=$("#i",b),hist=[];let h=0;const out=t=>{o.textContent+=t+"\n";$(".term",b).scrollTop=1e6};
+ const C={help:()=>"help ls cat touch rm echo date whoami theme clear neofetch",ls:()=>S.files.map(f=>f.name).join("  ")||"(empty)",
+  cat:a=>(S.files.find(f=>f.name===a[0])||{c:"No such file"}).c,whoami:()=>S.user,date:()=>new Date().toString(),
+  echo:a=>a.join(" "),touch:a=>{if(a[0]&&!S.files.some(f=>f.name===a[0])){S.files.push({id:Date.now(),name:a[0],c:""});save();notify("Created "+a[0])}return""},
+  rm:a=>{const n=S.files.length;S.files=S.files.filter(f=>f.name!==a[0]);save();return n===S.files.length?"No such file":""},
+  theme:a=>{if(["auto","light","dark"].includes(a[0])){S.theme=a[0];save();theme();return"Theme: "+a[0]}return"usage: theme auto|light|dark"},
+  neofetch:()=>`${S.user}@${S.device}\nMINKO OS 1.0\nBrowser: ${navigator.userAgent.split(" ").pop()}\nScreen: ${innerWidth}x${innerHeight}`,
+  clear:()=>{o.textContent="";return""}};
+ i.onkeydown=e=>{if(e.key==="Enter"){const l=i.value.trim();i.value="";if(!l)return;hist.push(l);h=hist.length;out("$ "+l);const[c,...a]=l.split(/\s+/);
+  const r=C[c]?C[c](a):"command not found: "+c;if(r)out(r)}else if(e.key==="ArrowUp"&&h>0){i.value=hist[--h]}};setTimeout(()=>i.focus(),50)}
+
+function monApp(b){b.innerHTML=`<p><span class="tag">Simulated values – not real measurements</span></p>
+ ${["CPU","RAM","Disk"].map(n=>`<div class="row" style="flex-wrap:nowrap"><span style="width:50px">${n}</span><div class="bar" style="flex:1"><i id="m${n}"></i></div><span id="v${n}" style="width:40px"></span></div>`).join("")}
+ <p style="color:var(--muted);font-size:13px">Real browser info (not simulated):<br>Logical CPU cores: ${navigator.hardwareConcurrency||"n/a"}<br>Screen: ${screen.width}×${screen.height}<br>Online: <span id="on"></span><br>Open windows: <span id="ow"></span></p>`;
+ function t(){if(!b.isConnected)return clearInterval(iv);["CPU","RAM","Disk"].forEach(n=>{const v=Math.round(n==="Disk"?42+Math.random()*2:15+Math.random()*50);$("#m"+n,b).style.width=v+"%";$("#v"+n,b).textContent=v+"%"});
+  $("#on",b).textContent=navigator.onLine?"yes":"no";$("#ow",b).textContent=Object.keys(wins).length}
+ const iv=setInterval(t,1500);t()}
+
+function clockApp(b){let sw=0,run=false,st=0,tm;b.innerHTML=`<div id="cl" style="font-size:34px;text-align:center"></div><div id="dt" style="text-align:center;color:var(--muted)"></div>
+ <hr style="border:0;border-top:1px solid var(--line)"><div class="row"><b id="sw" style="font-size:22px;flex:1">0.0 s</b><button class="b" id="s1">Start</button><button class="b g" id="s2">Reset</button></div>
+ <div class="row"><input id="tmv" type="number" value="10" min="1" style="width:80px"> sec <button class="b" id="tm">Timer</button></div>`;
+ const iv=setInterval(()=>{if(!b.isConnected)return clearInterval(iv);const n=new Date();$("#cl",b).textContent=n.toLocaleTimeString();$("#dt",b).textContent=n.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  if(run)$("#sw",b).textContent=((Date.now()-st+sw)/1000).toFixed(1)+" s"},100);
+ $("#s1",b).onclick=function(){if(run){sw+=Date.now()-st;run=false;this.textContent="Start"}else{st=Date.now();run=true;this.textContent="Stop"}};
+ $("#s2",b).onclick=()=>{sw=0;run=false;$("#sw",b).textContent="0.0 s";$("#s1",b).textContent="Start"};
+ $("#tm",b).onclick=()=>{const s=+$("#tmv",b).value||10;notify("Timer started: "+s+" s");clearTimeout(tm);tm=setTimeout(()=>notify("⏰ Timer finished!"),s*1000)}}
+
+function storeApp(b){b.innerHTML="";Object.keys(STORE).forEach(id=>{const a=APPS[id],on=S.apps.includes(id);
+ const r=el(`<div class="li"><b style="font-size:28px">${a.i}</b><span><b>${a.t}</b><br><small style="color:var(--muted)">${STORE[id]}</small></span><button class="b ${on?"g":""}">${on?"Uninstall":"Install"}</button></div>`);
+ $("button",r).onclick=()=>{if(on){S.apps=S.apps.filter(x=>x!==id);closeWin(id);notify(a.t+" uninstalled")}else{S.apps.push(id);notify(a.t+" installed")}save();desk();startList();storeApp(b)};b.append(r)})}
+
+function setApp(b){b.innerHTML=`<div class="row"><b style="width:90px">Theme</b><select id="th"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+ <div class="row"><b style="width:90px">Accent</b><span id="ac" class="row"></span></div>
+ <div class="row"><b style="width:90px">Wallpaper</b><span id="wl" class="row"></span></div>
+ <div class="row"><b style="width:90px">Brightness</b><input id="br" type="range" min="40" max="100" value="${S.bright}"></div>
+ <div class="row"><b style="width:90px">Device</b><input id="dv" value="${esc(S.device)}"></div>
+ <hr style="border:0;border-top:1px solid var(--line)">
+ <div class="row"><button class="b g" id="ex">Export settings</button><button class="b g" id="rs">Reset system</button></div>
+ <p><b>Activity log</b></p><div style="font-size:12px;color:var(--muted)">${S.log.slice(0,8).map(esc).join("<br>")||"–"}</div>
+ <p style="font-size:12px;color:var(--muted)">MINKO OS 1.0 · runs entirely in your browser; hardware features are simulated.</p>`;
+ $("#th",b).value=S.theme;$("#th",b).onchange=e=>{S.theme=e.target.value;save();theme()};
+ ACC.forEach(c=>{const s=el(`<span class="sw" style="background:${c}"></span>`);s.onclick=()=>{S.accent=c;save();theme()};$("#ac",b).append(s)});
+ WALLS.forEach((w,i)=>{const s=el(`<span class="sw" style="background:${w}"></span>`);s.onclick=()=>{S.wall=i;save();theme()};$("#wl",b).append(s)});
+ $("#br",b).oninput=e=>{S.bright=+e.target.value;save();theme()};
+ $("#dv",b).onchange=e=>{S.device=e.target.value||"MINKO-PC";save();renderTray();notify("Device renamed")};
+ $("#ex",b).onclick=()=>{const t=$("#ex",b);t.textContent="Settings JSON in Terminal → type: echo (see console)";console.log(JSON.stringify(S))};
+ $("#rs",b).onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{this.dataset.s=1;this.textContent="Click again to erase everything"}}}
+
+/* ---------- MinkoWindowManager ---------- */
+const wins={};let z=10,off=0,VD=0;
+function openApp(id){if(!installed(id))return;if(wins[id]){const w=wins[id];w.classList.remove("min");focus(id);return}
+ const a=APPS[id];const w=el(`<div class="win" style="left:${40+off*28}px;top:${30+off*28}px;width:min(480px,92vw);height:min(380px,60vh)"><div class="th"><b>${a.i}</b><span>${a.t}</span><button class="n">–</button><button class="m">▢</button><button class="x">✕</button></div><div class="wb"></div><div class="rz"></div></div>`);
+ off=(off+1)%8;wins[id]=w;w.dataset.d=VD;$("#os").append(w);a.r($(".wb",w));focus(id);log("Opened "+a.t);
+ $(".x",w).onclick=()=>closeWin(id);$(".n",w).onclick=()=>{w.classList.add("min");renderBar()};$(".m",w).onclick=()=>w.classList.toggle("max");
+ w.onpointerdown=()=>focus(id);
+ const th=$(".th",w);th.ondblclick=()=>w.classList.toggle("max");
+ th.onpointerdown=e=>{if(e.target.tagName==="BUTTON"||w.classList.contains("max"))return;const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;th.setPointerCapture(e.pointerId);
+  th.onpointermove=m=>{w.style.left=Math.max(-100,m.clientX-dx)+"px";w.style.top=Math.max(0,m.clientY-dy)+"px"};th.onpointerup=u=>{th.onpointermove=null;const W=innerWidth,H=innerHeight-62;if(u.clientX<12)Object.assign(w.style,{left:"0px",top:"0px",width:W/2+"px",height:H+"px"});else if(u.clientX>W-12)Object.assign(w.style,{left:W/2+"px",top:"0px",width:W/2+"px",height:H+"px"});else if(u.clientY<8)w.classList.add("max")}};
+ const rz=$(".rz",w);rz.onpointerdown=e=>{e.stopPropagation();rz.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY,sw=w.offsetWidth,sh=w.offsetHeight;
+  rz.onpointermove=m=>{w.style.width=Math.max(260,sw+m.clientX-sx)+"px";w.style.height=Math.max(160,sh+m.clientY-sy)+"px"};rz.onpointerup=()=>{rz.onpointermove=null}};
+ renderBar()}
+function focus(id){Object.entries(wins).forEach(([k,w])=>w.dataset.f=k===id?1:0);wins[id].style.zIndex=++z;renderBar();closePops()}
+function closeWin(id){const w=wins[id];if(w){delete wins[id];w.classList.add("closing");setTimeout(()=>w.remove(),210);renderBar()}}
+function renderBar(){const a=$("#apps");if(!a)return;a.innerHTML="";Object.keys(wins).forEach(id=>{const w=wins[id];if(+w.dataset.d!==VD)return;
+ const b=el(`<button class="tb ${w.dataset.f==="1"&&!w.classList.contains("min")?"on":""}" title="${APPS[id].t}">${APPS[id].i}</button>`);
+ b.onclick=()=>{if(w.classList.contains("min")||w.dataset.f!=="1"){w.classList.remove("min");focus(id)}else{w.classList.add("min");renderBar()}};a.append(b)})}
+
+/* ---------- Desktop, taskbar, start, control center ---------- */
+function desk(){const d=$("#desk");d.innerHTML="";Object.keys(APPS).filter(installed).forEach(id=>{const i=el(`<div class="ic"><b>${APPS[id].i}</b>${APPS[id].t}</div>`);i.ondblclick=()=>openApp(id);i.onclick=e=>{if(matchMedia("(pointer:coarse)").matches)openApp(id)};d.append(i)})}
+function closePops(){document.querySelectorAll(".pop").forEach(p=>p.classList.remove("show"))}
+function startList(){const q=($("#sq")?.value||"").toLowerCase();const g=$("#sg");if(!g)return;g.innerHTML="";const r=$("#sr");r.innerHTML="";
+ Object.keys(APPS).filter(installed).filter(id=>APPS[id].t.toLowerCase().includes(q)).forEach(id=>{const i=el(`<div class="li"><b>${APPS[id].i}</b>${APPS[id].t}</div>`);i.onclick=()=>openApp(id);g.append(i)});
+ if(q)S.files.filter(f=>f.name.toLowerCase().includes(q)||f.c.toLowerCase().includes(q)).forEach(f=>{const i=el(`<div class="li"><b>📄</b><span>${esc(f.name)}</span><small class="tag">file</small></div>`);i.onclick=()=>{openApp("files")};r.append(i)})}
+function renderTray(){const t=$("#tray");if(!t)return;const n=new Date();t.innerHTML=`<span>${S.wifi?"📶":"✈️"}${S.bt?" 🔷":""}${S.notifs.length?" 🔔"+S.notifs.length:""}</span><span>${n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}<br><small>${n.toLocaleDateString()}</small></span>`}
+function renderCC(){const c=$("#cc");if(!c)return;
+ c.innerHTML=`<div class="tgrid"><div class="tog ${S.wifi?"on":""}" data-k="wifi">📶 Wi‑Fi (sim.)</div><div class="tog ${S.bt?"on":""}" data-k="bt">🔷 Bluetooth (sim.)</div><div class="tog ${S.dnd?"on":""}" data-k="dnd">🌙 Do not disturb</div><div class="tog ${document.documentElement.dataset.theme==="dark"?"on":""}" data-k="dark">🌓 Dark mode</div><div class="tog" data-k="fs">⛶ Fullscreen</div><div class="tog" data-k="lock">🔒 Lock</div></div>
+ <div class="row"><span>🔆</span><input type="range" min="40" max="100" value="${S.bright}" id="cb" style="flex:1"></div>
+ <div class="row"><span>🔊</span><input type="range" min="0" max="100" value="${S.vol}" id="cv" style="flex:1"></div>
+ <div class="row"><b style="flex:1">Notifications</b><button class="b g" id="cl">Clear</button></div>
+ ${S.notifs.map(n=>`<div class="note">${esc(n.t)}<br><small style="color:var(--muted)">${n.at}</small></div>`).join("")||'<p style="color:var(--muted);font-size:13px">No notifications</p>'}`;
+ c.querySelectorAll(".tog").forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(k==="dark"){S.theme=S.theme==="dark"?"light":"dark";theme()}else if(k==="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});return}else if(k==="lock"){closePops();lock();return}else S[k]=!S[k];save();renderCC();renderTray()});
+ $("#cb",c).oninput=e=>{S.bright=+e.target.value;save();theme()};$("#cv",c).oninput=e=>{S.vol=+e.target.value;save()};
+ $("#cl",c).onclick=()=>{S.notifs=[];save();renderCC();renderTray()}}
+
+function boot(){
+ const os=$("#os");os.innerHTML=`<div id="wall"></div><div id="desk"></div><div id="wd" class="glass"></div><div id="toast"></div>
+ <div id="start" class="pop glass"><input id="sq" placeholder="Search apps and files…" style="width:100%"><div class="grid" id="sg"></div><div id="sr"></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><span>👤 ${esc(S.user)}</span><span><button class="b g" id="lk">Lock</button> <button class="b g" id="rb">Restart</button></span></div></div>
+ <div id="cc" class="pop glass"></div>
+ <div id="bar" class="glass"><button class="tb" id="sb" title="Start">🪟</button><button class="tb" id="vd" title="Switch desktop">🖥️<small>1</small></button><span id="apps" style="display:flex;gap:4px"></span><div id="tray"></div></div>`;
+ theme();desk();startList();renderTray();renderCC();
+ $("#sb").onclick=e=>{e.stopPropagation();const s=$("#start"),v=s.classList.contains("show");closePops();if(!v){s.classList.add("show");$("#sq").value="";startList();$("#sq").focus()}};
+ $("#tray").onclick=e=>{e.stopPropagation();const s=$("#cc"),v=s.classList.contains("show");closePops();if(!v){renderCC();s.classList.add("show")}};
+ $("#vd").onclick=()=>{sv((VD+1)%3);$("#vd small").textContent=VD+1;notify("Desktop "+(VD+1))};$("#sq").oninput=startList;$("#start").onclick=e=>e.stopPropagation();$("#cc").onclick=e=>e.stopPropagation();
+ $("#rb").onclick=()=>location.reload();$("#lk").onclick=()=>{closePops();lock()};
+ $("#wall").onclick=closePops;$("#desk").onclick=e=>{if(e.target.id==="desk")closePops()};
+ setInterval(renderTray,10000);const wt=()=>{const n=new Date(),w=$("#wd");if(w)w.innerHTML="<b>"+n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"</b><span>"+n.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})+"</span>"};wt();setInterval(wt,1000);
+ document.onkeydown=e=>{if(e.key==="Meta"||(e.ctrlKey&&e.code==="Space")){e.preventDefault();$("#sb").click()}if(e.key==="Escape")closePops();if(e.altKey&&e.key==="w"){const f=Object.keys(wins).find(k=>wins[k].dataset.f==="1");if(f)closeWin(f)}};
+ notify("Welcome, "+S.user+"!")}
+
+/* ---------- Setup + lock ---------- */
+function lock(){const l=el(`<div id="setup"><div class="card glass"><h1>👤 ${esc(S.user)}</h1><p>${S.pass?"Enter your password":"Click to unlock"}</p><div class="row">${S.pass?'<input id="pw" type="password" placeholder="Password">':""}<button class="b" id="ok">Unlock</button></div><p id="er" style="color:#e5484d;font-size:13px"></p></div></div>`);
+ document.body.append(l);$("#ok",l).onclick=()=>{if(S.pass&&$("#pw",l).value!==S.pass){$("#er",l).textContent="Wrong password";return}l.remove()}}
+function setup(){let step=0;const d={};const root=el('<div id="setup"><div class="card glass"></div></div>');document.body.append(root);const c=$(".card",root);
+ const steps=[
+ ()=>`<h1>Welcome to MINKO OS</h1><p>Let’s set up your computer.</p><div class="row"><select id="lg"><option>English</option><option>Deutsch</option><option>Español</option></select></div><div class="row"><select id="tz">${["Europe/Berlin","Europe/London","America/New_York","Asia/Tokyo"].map(z=>`<option>${z}</option>`).join("")}</select></div>`,
+ ()=>`<h1>Who are you?</h1><p>Create your user account.</p><div class="row"><input id="un" placeholder="Username" maxlength="20"></div><div class="row"><input id="pw" type="password" placeholder="Password (optional)"></div><div class="row"><input id="dv" placeholder="Device name" value="MINKO-PC"></div><p id="er" style="color:#e5484d;font-size:13px"></p>`,
+ ()=>`<h1>Make it yours</h1><p>Pick a theme and accent colour.</p><div class="row"><select id="th"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div><div class="row" id="ac"></div>`];
+ function draw(){c.innerHTML=steps[step]()+`<div class="row" style="margin-top:12px">${step?'<button class="b g" id="bk">Back</button>':""}<button class="b" id="nx">${step===2?"Finish":"Next"}</button></div><div class="dots">${steps.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`;
+  if(step===2){$("#th",c).value=S.theme;$("#th",c).onchange=e=>{S.theme=e.target.value;theme()};ACC.forEach(a=>{const s=el(`<span class="sw" style="background:${a}"></span>`);s.onclick=()=>{S.accent=a;theme()};$("#ac",c).append(s)})}
+  if(step===1&&d.un)$("#un",c).value=d.un;
+  const bk=$("#bk",c);if(bk)bk.onclick=()=>{step--;draw()};
+  $("#nx",c).onclick=()=>{if(step===1){const u=$("#un",c).value.trim();if(!u){$("#er",c).textContent="Please enter a username.";return}d.un=u;S.user=u;S.pass=$("#pw",c).value;S.device=$("#dv",c).value||"MINKO-PC"}
+   if(step<2){step++;draw()}else{S.setup=true;save();root.remove();boot()}}}
+ draw()}
+
+theme();
+function helpApp(b){b.innerHTML="<p><b>Shortcuts &amp; tips</b></p>"+["Ctrl+Space: start menu and search","Esc: close menus","Double-click title bar: maximize","Drag window to left/right edge: snap, to top: maximize","Right-click desktop: quick menu","Click the tray: control center"].map(t=>'<div class="note">'+t+"</div>").join("")}
+function cm(x,y){const o=$("#ctx");if(o)o.remove();const m=el('<div id="ctx" class="glass"></div>');[["📄 New file",()=>{const n="new-"+(Date.now()%10000)+".txt";S.files.push({id:Date.now(),name:n,c:""});save();notify("Created "+n)}],["🖼️ Next wallpaper",()=>{S.wall=(S.wall+1)%WALLS.length;save();theme()}],["⚙️ Settings",()=>openApp("set")],["🔄 Refresh",desk]].forEach(([t,f])=>{const i=el('<div class="li">'+t+"</div>");i.onclick=()=>{m.remove();f()};m.append(i)});m.style.left=Math.min(x,innerWidth-200)+"px";m.style.top=Math.min(y,innerHeight-220)+"px";$("#os").append(m)}
+document.addEventListener("contextmenu",e=>{if(!$("#desk")||e.target.closest(".win,#bar,.pop,#setup"))return;e.preventDefault();cm(e.clientX,e.clientY)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#ctx")){const o=$("#ctx");if(o)o.remove()}});
+function sv(n){VD=n;Object.values(wins).forEach(w=>{w.style.display=+w.dataset.d===n?"":"none"});renderBar()}
+function tasksApp(b){S.todos=S.todos||[];function d(){b.innerHTML='<div class="row"><input id="ti" placeholder="New task…" style="flex:1"><button class="b" id="ta">Add</button></div><div id="tl"></div>';const l=$("#tl",b);S.todos.forEach((t,i)=>{const r=el('<div class="li"><input type="checkbox"'+(t.d?" checked":"")+'><span style="'+(t.d?"text-decoration:line-through;opacity:.5":"")+'">'+esc(t.t)+'</span><button class="b g">✕</button></div>');$("input",r).onchange=e=>{t.d=e.target.checked;save();d()};$("button",r).onclick=()=>{S.todos.splice(i,1);save();d()};l.append(r)});$("#ta",b).onclick=()=>{const v=$("#ti",b).value.trim();if(v){S.todos.push({t:v,d:0});save();notify("Task added");d()}}}d()}
+function paintApp(b){b.innerHTML='<div class="row"><input type="color" id="pc" value="#4f8cff"><input type="range" id="ps" min="1" max="30" value="4"><button class="b g" id="px">Clear</button></div><canvas style="width:100%;height:calc(100% - 52px);min-height:140px;border-radius:10px;touch-action:none"></canvas>';const c=$("canvas",b),x=c.getContext("2d");c.width=800;c.height=500;const cl=()=>{x.fillStyle="#fff";x.fillRect(0,0,800,500)};cl();let dr=0;const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*500/r.height]};c.onpointerdown=e=>{dr=1;c.setPointerCapture(e.pointerId);const q=p(e);x.beginPath();x.moveTo(q[0],q[1])};c.onpointermove=e=>{if(!dr)return;const q=p(e);x.strokeStyle=$("#pc",b).value;x.lineWidth=$("#ps",b).value;x.lineCap="round";x.lineTo(q[0],q[1]);x.stroke()};c.onpointerup=()=>{dr=0};$("#px",b).onclick=cl}
+function calApp(b){const d=new Date();d.setDate(1);function r(){const m=d.getMonth(),y=d.getFullYear(),f=(d.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t=new Date();let h='<div class="row"><button class="b g" id="pv">‹</button><b style="flex:1;text-align:center">'+d.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</b><button class="b g" id="nx">›</button></div><div class="tgrid" style="grid-template-columns:repeat(7,1fr);text-align:center">';"MTWTFSS".split("").forEach(c=>{h+="<small>"+c+"</small>"});for(let i=0;i<f;i++)h+="<i></i>";for(let i=1;i<=n;i++){const to=i===t.getDate()&&m===t.getMonth()&&y===t.getFullYear();h+='<div class="li" style="justify-content:center;'+(to?"background:var(--accent);color:#fff":"")+'">'+i+"</div>"}b.innerHTML=h+"</div>";$("#pv",b).onclick=()=>{d.setMonth(m-1);r()};$("#nx",b).onclick=()=>{d.setMonth(m+1);r()}}r()}
+function convApp(b){const U={"km→mi":v=>v*.621371,"mi→km":v=>v*1.60934,"°C→°F":v=>v*9/5+32,"°F→°C":v=>(v-32)*5/9,"kg→lb":v=>v*2.20462,"lb→kg":v=>v/2.20462};b.innerHTML='<div class="row"><input id="cvv" type="number" value="1" style="flex:1"><select id="cu">'+Object.keys(U).map(k=>"<option>"+k+"</option>").join("")+'</select></div><h2 id="co"></h2>';const u=()=>{$("#co",b).textContent=Math.round(U[$("#cu",b).value](+$("#cvv",b).value)*1000)/1000};b.oninput=u;u()}
+function wxApp(b){const c=["☀️ Sunny","⛅ Partly cloudy","🌧️ Rain","🌫️ Fog"],s=new Date().getDate();b.innerHTML='<span class="tag">Simulated weather, not real data</span>'+[0,1,2,3,4].map(i=>{const dd=new Date(Date.now()+i*864e5);return'<div class="li"><span>'+dd.toLocaleDateString(undefined,{weekday:"long"})+'</span><span>'+c[(s+i*3)%4]+'</span><b>'+(8+(s*7+i*5)%15)+'°C</b></div>'}).join("")}
+function dashApp(b){b.innerHTML='<div class="tgrid">'+[["📁 Files",S.files.length],["🪟 Open windows",Object.keys(wins).length],["🔔 Notifications",S.notifs.length],["✅ Open tasks",(S.todos||[]).filter(t=>!t.d).length]].map(a=>'<div class="note"><small>'+a[0]+'</small><br><b style="font-size:26px">'+a[1]+"</b></div>").join("")+"</div><p><b>Recent activity</b></p>"+S.log.slice(0,10).map(l=>'<div class="note">'+esc(l)+"</div>").join("")}
+if(S.setup){boot();lock()}else setup();
+</script>
+</body>
+</html>
