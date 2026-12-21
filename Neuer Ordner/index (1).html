@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MINKO OS 1.0</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236c63ff'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-weight='700' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-mark">M</div>
+    <div class="boot-title">MINKO OS</div>
+    <div class="boot-loader"><i></i></div>
+  </div>
+
+  <div id="setup" class="setup hidden">
+    <aside class="setup-rail">
+      <div class="setup-logo">M</div>
+      <div class="setup-progress"><span id="setupProgress"></span></div>
+    </aside>
+    <main class="setup-card">
+      <div class="setup-kicker">MINKO OS 1.0</div>
+      <h1 id="setupTitle">Willkommen</h1>
+      <div id="setupBody"></div>
+      <div class="setup-actions">
+        <button id="setupBack" class="btn ghost">Zurück</button>
+        <button id="setupNext" class="btn primary">Weiter</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="desktop" class="desktop hidden">
+    <div class="wallpaper"></div>
+    <div class="desktop-icons" id="desktopIcons"></div>
+    <div class="widgets" id="widgets">
+      <section class="widget clock-widget">
+        <div id="liveTime">00:00</div>
+        <div id="liveDate">Montag, 1. Januar</div>
+      </section>
+      <section class="widget weather-widget">
+        <div class="weather-main"><span>☀️</span><strong id="weatherTemp">21°</strong></div>
+        <div>Berlin · lokal simuliert</div>
+      </section>
+      <section class="widget status-widget">
+        <div class="widget-head"><strong>Systemstatus</strong><span class="live-dot"></span></div>
+        <div class="mini-grid">
+          <span>CPU <b id="cpuValue">18%</b></span>
+          <span>RAM <b id="ramValue">42%</b></span>
+          <span>Netz <b id="netValue">WLAN</b></span>
+        </div>
+      </section>
+    </div>
+    <div id="windowLayer" class="window-layer"></div>
+    <nav class="taskbar" id="taskbar">
+      <button class="task-btn start-trigger" id="startBtn" title="Start">⊞</button>
+      <button class="task-btn" id="searchBtn" title="Suche">⌕</button>
+      <div class="task-apps" id="taskApps"></div>
+      <div class="task-spacer"></div>
+      <button class="task-tray" id="controlBtn" title="Kontrollzentrum">
+        <span id="trayNet">◉</span><span id="traySound">◕</span><span id="trayBattery">▰</span>
+      </button>
+      <button class="task-clock" id="taskClock" title="Datum"><span id="trayTime">00:00</span><span id="trayDate">01.01.</span></button>
+    </nav>
+
+    <section class="start-menu glass" id="startMenu">
+      <div class="start-search"><span>⌕</span><input id="startSearch" placeholder="Apps, Dateien und Einstellungen suchen"></div>
+      <div class="start-layout">
+        <main>
+          <div class="section-title"><b>Angeheftet</b><button id="allAppsBtn">Alle Apps</button></div>
+          <div class="app-grid" id="pinnedApps"></div>
+          <div class="section-title"><b>Zuletzt verwendet</b></div>
+          <div class="recent-row" id="recentApps"></div>
+        </main>
+        <aside class="start-profile">
+          <button class="profile-card" id="profileBtn"><span id="profileAvatar">A</span><b id="profileName">Alex</b></button>
+          <button id="powerBtn" class="icon-btn" title="Ein-/Aus">⏻</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="control-center glass" id="controlCenter">
+      <div class="control-grid">
+        <button class="control-toggle active" data-control="wifi"><span>◉</span><b>WLAN</b><small id="wifiStatus">Verbunden</small></button>
+        <button class="control-toggle" data-control="bluetooth"><span>ᛒ</span><b>Bluetooth</b><small id="bluetoothStatus">Aus</small></button>
+        <button class="control-toggle" data-control="dnd"><span>☾</span><b>Nicht stören</b><small>Aus</small></button>
+        <button class="control-toggle" data-control="dark"><span>◐</span><b>Dark Mode</b><small>Umschalten</small></button>
+      </div>
+      <label class="slider-row"><span>☀</span><input id="brightness" type="range" min="40" max="100" value="100"></label>
+      <label class="slider-row"><span>◕</span><input id="volume" type="range" min="0" max="100" value="65"></label>
+      <div class="control-footer">
+        <button id="openSettings">⚙ Einstellungen</button>
+        <button id="openMonitor">▥ Monitor</button>
+      </div>
+    </section>
+
+    <aside class="notification-center glass" id="notificationCenter">
+      <div class="panel-title"><b>Benachrichtigungen</b><button id="clearNotifications">Alle löschen</button></div>
+      <div id="notificationList"></div>
+    </aside>
+
+    <div class="toast-region" id="toastRegion"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
